@@ -74,8 +74,13 @@ function placeOrder() {
   navigate("loading");
 }
 
-function resetAll() {
+/** 장바구니를 필수 쿠키만 담긴 상태로 */
+function resetCart() {
   state.cart = new Set(REQUIRED_IDS);
+}
+
+function resetAll() {
+  resetCart();
   state.ordered = false;
   state.order = null;
   state.started = false;
@@ -165,6 +170,14 @@ function onRouteChange() {
   }
 
   if (route === "loading") startLoading();
+
+  // 영수증을 받으면 장바구니를 비운다 (필수 쿠키만 남김). 영수증은 state.order 스냅샷으로 그려서 그대로 보인다.
+  // 주문 한 번에 한 번만 — 앞으로가기로 영수증에 다시 와도 그 사이 새로 담은 쿠키는 지우지 않는다.
+  if (route === "receipt" && !state.order.cartCleared) {
+    state.order.cartCleared = true;
+    resetCart();
+    render();
+  }
 }
 
 /* ---------- 렌더링 ---------- */
