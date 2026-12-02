@@ -673,7 +673,9 @@ body.is-modal-open { overflow: hidden; }
   min-height: 120px;
 }
 .deco--thankyou { left: 6%; top: 30px; width: 24%; }
-.page-title--receipt { width: 56%; margin: 6px 0 0; }
+.page-title--receipt { width: 50%; margin: 18px 4% 0 0; }
+/* 시안 원본은 오른쪽이 올라간 기울기 → 오른쪽이 내려가도록 시계 방향으로 회전 */
+.page-title--receipt img { transform: rotate(var(--title-tilt, 22deg)); transform-origin: 50% 50%; }
 
 .receipt-stage { position: relative; padding: 0 16px 8px; }
 /* 체크무늬 식탁보 */
