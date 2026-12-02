@@ -169,6 +169,7 @@ const state = {
 ### 상태 규칙
 - `cart`에서 `required: true`인 쿠키는 절대 제거되지 않는다.
 - 영수증은 `state.order` 스냅샷으로 그린다 (주문 뒤 장바구니가 바뀌어도 영수증 고정).
+- `#receipt`에 도착하면 장바구니를 초기화한다 (`resetCart()`, 필수 쿠키만). 주문 한 번에 한 번만 실행 (`order.cartCleared`).
 - "수집된 개인정보 N개" = `order.count` = 고른 쿠키 수 (최소 1, 최대 4).
 
 ## 4. 함수 인터페이스 (구현 가이드)
@@ -180,7 +181,8 @@ const state = {
 | `toggleCart(id)` | 담김 여부에 따라 add/remove |
 | `getCartItems()` | cart의 쿠키 객체 배열을 `order` 순으로 반환 |
 | `placeOrder()` | `state.order` 스냅샷 생성, `ordered = true`, `navigate("loading")` |
-| `resetAll()` | cart를 `["essential"]`로, `ordered=false`, `order=null` |
+| `resetCart()` | cart만 `["essential"]`로 (영수증 도착 시) |
+| `resetAll()` | cart를 `["essential"]`로, `ordered=false`, `order=null`, `started=false` |
 | `navigate(route, {replace})` | `location.hash` 변경 (replace면 `location.replace`) |
 | `onRouteChange()` | `hashchange` 핸들러. 가드 적용 후 해당 화면만 보이게 하고 `render()` |
 | `render()` | 현재 화면에 맞게 메뉴판 카드 상태, 장바구니 목록·개수, 영수증 내용 갱신 |
