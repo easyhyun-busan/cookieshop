@@ -136,10 +136,35 @@
 
       <!-- ========== 로딩 ========== -->
       <section class="screen screen--loading" id="screen-loading" data-screen="loading" hidden>
+        <div class="loading">
+          <div class="loading__art" aria-hidden="true">
+            <span class="loading__steam"><i></i><i></i><i></i></span>
+            <img class="loading__cookie" src="./images/peek-cookie.png" alt="" width="218" height="171">
+            <span class="loading__tray"></span>
+          </div>
+          <h1 class="loading__text" tabindex="-1" data-focus data-bind="loading-text" aria-live="polite"></h1>
+          <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+        </div>
       </section>
 
       <!-- ========== 영수증 ========== -->
       <section class="screen screen--receipt" id="screen-receipt" data-screen="receipt" hidden>
+        <div class="receipt-top">
+          <img class="deco deco--thankyou" src="./images/deco-thankyou.png" alt="" aria-hidden="true">
+          <h1 class="page-title page-title--receipt" tabindex="-1" data-focus>
+            <img src="./images/title-order-complete.png" alt="ORDER COMPLETE! 주문 완료" width="303" height="151">
+          </h1>
+        </div>
+        <div class="receipt-stage">
+          <img class="receipt-peek" src="./images/peek-cookie.png" alt="" aria-hidden="true" width="218" height="171">
+          <article class="receipt" id="receipt-paper" aria-label="주문 영수증"></article>
+          <div class="receipt-actions">
+            <button type="button" class="btn btn--primary" data-action="reset">
+              <svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>
+              <span>홈으로 가기</span>
+            </button>
+          </div>
+        </div>
       </section>
     </main>
 

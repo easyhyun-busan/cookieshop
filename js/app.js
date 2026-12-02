@@ -143,6 +143,7 @@ function onRouteChange() {
 
   if (prev === "loading") stopLoading();
   closeNutrition({ restoreFocus: false });
+  $("#toast").classList.remove("is-visible");
 
   $("#app").dataset.route = route;
   $$(".screen").forEach((el) => {
@@ -437,6 +438,91 @@ ACTIONS.remove = (el) => {
   const wasInCartList = !!el.closest("#cart-list");
   removeFromCart(el.dataset.id);
   if (wasInCartList) $("#screen-cart [data-focus]").focus({ preventScroll: true });
+};
+
+/* ---------- 로딩 ---------- */
+renderers.loadingStart = () => {
+  const text = $('[data-bind="loading-text"]');
+  const [first, second] = UI_TEXT.loadingSteps;
+  text.textContent = first;
+  // 진행 바 애니메이션 처음부터 다시
+  const bar = $(".progress__bar");
+  bar.classList.remove("is-running");
+  void bar.offsetWidth;
+  bar.classList.add("is-running");
+  if (second) loadingTimers.push(setTimeout(() => { text.textContent = second; }, LOADING_MS / 2));
+};
+
+/* ---------- 영수증 ---------- */
+const pad2 = (n) => String(n).padStart(2, "0");
+function formatDateTime(d) {
+  return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function formatRetention(months) {
+  return months % 12 === 0 ? `최대 ${months / 12}년` : `최대 ${months}개월`;
+}
+
+renderers.receipt = () => {
+  const order = state.order;
+  const el = $("#receipt-paper");
+  if (!order) return;
+  if (el.dataset.orderNo === order.orderNo + order.orderedAt.getTime()) return; // 같은 주문이면 다시 그리지 않음
+  el.dataset.orderNo = order.orderNo + order.orderedAt.getTime();
+
+  const items = order.items.map((id) => COOKIE_BY_ID[id]);
+  const ingredientCount = items.reduce((sum, c) => sum + c.nutrition.ingredients.length, 0);
+  const maxRetention = Math.max(...items.map((c) => c.stats.retentionMonths));
+  const thirdParty = items.filter((c) => c.stats.thirdParty).length;
+
+  el.innerHTML = `
+    <header class="rc-head">
+      ${icon("cookie", "rc-head__icon")}
+      <p class="rc-shop">${esc(RECEIPT_TEXT.shopName)}</p>
+      <p class="rc-tagline">${nl2br(RECEIPT_TEXT.tagline)}</p>
+    </header>
+    <dl class="rc-meta">
+      <div><dt>주문번호</dt><dd>No. ${esc(order.orderNo)}</dd></div>
+      <div><dt>주문일시</dt><dd>${formatDateTime(order.orderedAt)}</dd></div>
+    </dl>
+
+    <h2 class="rc-section">주문한 쿠키</h2>
+    <ul class="rc-items">
+      ${items.map((c, i) => `
+        <li class="rc-item" data-cookie="${c.id}" style="--i:${i}">
+          <img src="${esc(c.image)}" alt="${esc(c.flavor)} 쿠키 (${esc(c.realName)})" width="320" height="320">
+          <div class="rc-item__body">
+            <p class="rc-reveal">
+              <span class="rc-flavor">${esc(c.flavor)}</span>
+              <span class="rc-dots" aria-hidden="true"></span>
+              <span class="sr-only">의 실제 의미는</span>
+              <span class="tag rc-real">${esc(c.realName)}</span>
+            </p>
+            <p class="rc-summary">${esc(c.summary)}</p>
+          </div>
+          <span class="rc-qty">1개</span>
+        </li>`).join("")}
+    </ul>
+    <p class="rc-total"><span>합계</span><span>쿠키 ${order.count}개</span></p>
+
+    <section class="rc-collected" aria-label="수집된 개인정보 ${order.count}개">
+      <p class="rc-collected__label">수집된 개인정보</p>
+      <p class="rc-collected__num" aria-hidden="true"><strong>${order.count}</strong>개</p>
+      <ul class="rc-stats">
+        <li>${icon("list")}<span>세부 항목<b>${ingredientCount}개</b></span></li>
+        <li>${icon("clock")}<span>보관 기간<b>${formatRetention(maxRetention)}</b></span></li>
+        <li>${icon("share")}<span>제3자 공유<b>${thirdParty ? `${thirdParty}종 있음` : "없음"}</b></span></li>
+      </ul>
+    </section>
+
+    <section class="rc-notices">
+      <h2 class="rc-section">유의사항</h2>
+      <ul>${RECEIPT_TEXT.notices.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    </section>
+
+    <p class="rc-closing">${nl2br(RECEIPT_TEXT.closing)}</p>
+    <p class="rc-disclaimer">${esc(RECEIPT_TEXT.disclaimer)}</p>
+    <div class="rc-barcode" aria-hidden="true"></div>
+    <p class="rc-barcode-no" aria-hidden="true">COOKIE-${esc(order.orderNo)}</p>`;
 };
 
 /* ---------- 시작 ---------- */
