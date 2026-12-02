@@ -34,8 +34,11 @@ cookieshop/
  * @property {string}  id          - 고유 키 ("essential" | "functional" | "analytics" | "ads")
  * @property {number}  order       - 메뉴판 표시 순서 (1~4)
  * @property {string}  flavor      - 가게에서 보이는 이름 (예: "오리지널 맛")
+ * @property {string}  en          - 메뉴판 카드 영문 제목 (예: "ORIGINAL") — 시안 반영으로 추가
  * @property {string}  tagline     - 메뉴판 한 줄 맛 설명 (개인정보 언급 금지)
  * @property {string}  realName    - 실제 의미 (예: "필수 쿠키")
+ * @property {string}  summary     - 영수증용 한 줄 설명 (실제 의미) — 추가
+ * @property {{retentionMonths:number, thirdParty:boolean}} stats - 영수증 요약(보관 기간·제3자 공유) 계산용 — 추가
  * @property {boolean} required    - true면 자동 담김 + 뺄 수 없음
  * @property {string}  image       - 이미지 상대 경로
  * @property {Nutrition} nutrition - 성분표 내용
@@ -121,6 +124,9 @@ const COOKIES = [
   },
 ];
 ```
+
+> 구현본(`js/data.js`)에서는 시안에 맞춰 맛 설명(tagline)을 다듬었고, 위 필드(en, summary, stats)와
+> 화면 안내 문구 `UI_TEXT`(필수 쿠키 안내 토스트, 담기/빼기 토스트, 로딩 문구 등)를 추가했다.
 
 ### 2-3. 영수증 문구
 
