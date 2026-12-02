@@ -1,0 +1,305 @@
+/* =========================================================
+ * Cookie Shop — 상태, 라우팅, 렌더링, 이벤트
+ * 상태는 메모리(JS 변수)에만 둔다. 쿠키·localStorage·sessionStorage 사용 금지.
+ * ========================================================= */
+"use strict";
+
+/* ---------- 유틸 ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+/** HTML 문자열에 넣을 텍스트 이스케이프 */
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, (ch) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+  ));
+}
+/** 줄바꿈(\n)을 <br>로 */
+const nl2br = (text) => esc(text).replace(/\n/g, "<br>");
+/** 아이콘 SVG */
+const icon = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+const COOKIE_LIST = [...COOKIES].sort((a, b) => a.order - b.order);
+const COOKIE_BY_ID = Object.fromEntries(COOKIE_LIST.map((c) => [c.id, c]));
+const REQUIRED_IDS = COOKIE_LIST.filter((c) => c.required).map((c) => c.id);
+
+/* ---------- 상태 ---------- */
+const state = {
+  cart: new Set(REQUIRED_IDS), // 담긴 쿠키 id. 필수 쿠키는 항상 포함
+  ordered: false,              // [주문하기]를 눌렀는지
+  order: null,                 // 주문 시점 스냅샷 { orderNo, orderedAt, items, count }
+};
+
+/* ---------- 장바구니 ---------- */
+function addToCart(id) {
+  if (!COOKIE_BY_ID[id] || state.cart.has(id)) return;
+  state.cart.add(id);
+  render();
+  bump(id);
+  showToast(UI_TEXT.addedToast(COOKIE_BY_ID[id].flavor));
+}
+
+function removeFromCart(id) {
+  const cookie = COOKIE_BY_ID[id];
+  if (!cookie) return;
+  if (cookie.required) {
+    showToast(UI_TEXT.requiredToast);
+    return;
+  }
+  if (!state.cart.delete(id)) return;
+  render();
+  showToast(UI_TEXT.removedToast(cookie.flavor));
+}
+
+function toggleCart(id) {
+  if (state.cart.has(id)) removeFromCart(id);
+  else addToCart(id);
+}
+
+/** cart의 쿠키 객체 배열 (order 순) */
+function getCartItems() {
+  return COOKIE_LIST.filter((c) => state.cart.has(c.id));
+}
+
+function placeOrder() {
+  const items = getCartItems().map((c) => c.id);
+  state.order = {
+    orderNo: String(Math.floor(Math.random() * 10000)).padStart(4, "0"),
+    orderedAt: new Date(),
+    items,
+    count: items.length,
+  };
+  state.ordered = true;
+  navigate("loading");
+}
+
+function resetAll() {
+  state.cart = new Set(REQUIRED_IDS);
+  state.ordered = false;
+  state.order = null;
+}
+
+/* ---------- 라우팅 ---------- */
+const ROUTES = ["home", "menu", "cart", "loading", "receipt"];
+/** 앱 안 뒤로가기 버튼이 history.back() 대신 갈 곳 (사이트 첫 화면일 때) */
+const PARENT_ROUTE = { menu: "home", cart: "menu", receipt: "cart" };
+const LOADING_MS = 2000;
+
+let currentRoute = null;
+let loadingTimers = [];
+let pendingReplace = false;
+/** 현재 history 항목의 사이트 내 순번 (0 = 사이트에 처음 들어온 항목) */
+let historyIndex = 0;
+
+function navigate(route, { replace = false } = {}) {
+  const hash = `#${route}`;
+  if (location.hash === hash) {
+    onRouteChange();
+    return;
+  }
+  if (replace) {
+    pendingReplace = true;
+    location.replace(hash);
+  } else {
+    location.hash = hash;
+  }
+}
+
+/** 화면 안 [←] 버튼: 사이트 안에서 왔으면 브라우저 뒤로가기, 아니면 상위 화면 */
+function goBack() {
+  if (historyIndex > 0) history.back();
+  else navigate(PARENT_ROUTE[currentRoute] || "home", { replace: true });
+}
+
+/** history 항목마다 사이트 내 순번을 기록해 둔다 (앱 안 뒤로가기 판단용) */
+function syncHistoryIndex() {
+  const saved = history.state && typeof history.state.i === "number" ? history.state.i : null;
+  if (saved !== null) {
+    historyIndex = saved; // 뒤로/앞으로 이동한 경우
+  } else {
+    if (currentRoute !== null && !pendingReplace) historyIndex += 1; // 새 항목
+    history.replaceState({ i: historyIndex }, "");
+  }
+  pendingReplace = false;
+}
+
+function onRouteChange() {
+  syncHistoryIndex();
+
+  const route = location.hash.slice(1) || "home";
+
+  // 가드
+  if (!ROUTES.includes(route)) return navigate("home", { replace: true });
+  if (route === "loading" && !state.ordered) return navigate("home", { replace: true });
+  if (route === "receipt" && !state.order) return navigate("home", { replace: true });
+
+  if (route === currentRoute) {
+    render();
+    return;
+  }
+
+  const prev = currentRoute;
+  currentRoute = route;
+
+  if (prev === "loading") stopLoading();
+  closeNutrition({ restoreFocus: false });
+
+  $("#app").dataset.route = route;
+  $$(".screen").forEach((el) => {
+    const active = el.dataset.screen === route;
+    el.hidden = !active;
+    el.classList.toggle("is-entering", active);
+  });
+
+  render();
+  window.scrollTo(0, 0);
+
+  // 화면 제목으로 포커스 이동 (스크린리더 사용자에게 화면 전환 알림)
+  if (prev !== null) {
+    const heading = $(`#screen-${route} [data-focus]`);
+    if (heading) heading.focus({ preventScroll: true });
+  }
+
+  if (route === "loading") startLoading();
+}
+
+/* ---------- 렌더링 ---------- */
+/** 화면별 렌더 함수를 등록해 두는 곳 (아래 화면 구현부에서 채운다) */
+const renderers = {};
+/** 시작할 때 한 번 실행할 화면 준비 함수들 (템플릿 그리기 등) */
+const setupFns = [];
+
+function render() {
+  renderHeader();
+  const fn = renderers[currentRoute];
+  if (fn) fn();
+  if (openCookieId && renderers.modal) renderers.modal();
+}
+
+function renderHeader() {
+  $$('[data-bind="cart-count"]').forEach((el) => { el.textContent = state.cart.size; });
+  $(".cart-shortcut .sr-only").textContent = `장바구니 보기, ${state.cart.size}개 담김`;
+  $$(".nav-link").forEach((el) => {
+    if (el.dataset.route === currentRoute) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  });
+  $(".back-btn").hidden = !(currentRoute in PARENT_ROUTE);
+  $(".site-header").hidden = currentRoute === "loading";
+}
+
+/** 담았을 때 살짝 튀는 효과 */
+function bump(id) {
+  $$(`[data-bump="${id}"]`).forEach((el) => {
+    el.classList.remove("is-bumped");
+    void el.offsetWidth; // 애니메이션 재시작
+    el.classList.add("is-bumped");
+  });
+}
+
+/* ---------- 로딩 ---------- */
+function startLoading() {
+  stopLoading();
+  if (renderers.loadingStart) renderers.loadingStart();
+  loadingTimers.push(setTimeout(() => navigate("receipt", { replace: true }), LOADING_MS));
+}
+function stopLoading() {
+  loadingTimers.forEach(clearTimeout);
+  loadingTimers = [];
+}
+
+/* ---------- 성분표 모달 ---------- */
+let openCookieId = null;
+let lastFocused = null;
+
+function openNutrition(id) {
+  if (!COOKIE_BY_ID[id] || !renderers.modal) return;
+  lastFocused = document.activeElement;
+  openCookieId = id;
+  renderers.modal();
+  const modal = $("#nutrition-modal");
+  modal.hidden = false;
+  document.body.classList.add("is-modal-open");
+  $(".modal__panel", modal).focus();
+}
+
+function closeNutrition({ restoreFocus = true } = {}) {
+  if (!openCookieId) return;
+  openCookieId = null;
+  $("#nutrition-modal").hidden = true;
+  document.body.classList.remove("is-modal-open");
+  if (restoreFocus && lastFocused && document.contains(lastFocused)) lastFocused.focus();
+  lastFocused = null;
+}
+
+/** 모달 안에서 Tab 포커스가 밖으로 나가지 않게 */
+function trapFocus(event) {
+  const panel = $("#nutrition-modal .modal__panel");
+  const focusables = $$('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])', panel)
+    .filter((el) => !el.hidden && el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/* ---------- 토스트 ---------- */
+let toastTimer = null;
+function showToast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2000);
+}
+
+/* ---------- 이벤트 (위임) ---------- */
+const ACTIONS = {
+  go: (el) => navigate(el.dataset.route),
+  back: () => goBack(),
+  toggle: (el) => toggleCart(el.dataset.id),
+  remove: (el) => removeFromCart(el.dataset.id),
+  nutrition: (el) => openNutrition(el.dataset.id),
+  "close-modal": () => closeNutrition(),
+  order: () => placeOrder(),
+  reset: () => { resetAll(); navigate("home"); },
+};
+
+function onClick(event) {
+  const el = event.target.closest("[data-action]");
+  if (!el) return;
+  const action = ACTIONS[el.dataset.action];
+  if (action) {
+    event.preventDefault();
+    action(el);
+  }
+}
+
+function onKeydown(event) {
+  if (!openCookieId) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeNutrition();
+  } else if (event.key === "Tab") {
+    trapFocus(event);
+  }
+}
+
+/* =========================================================
+ * 화면 구현부 — 화면별 템플릿과 renderers.* 등록
+ * ========================================================= */
+
+/* ---------- 시작 ---------- */
+function init() {
+  setupFns.forEach((fn) => fn());
+  document.addEventListener("click", onClick);
+  document.addEventListener("keydown", onKeydown);
+  window.addEventListener("hashchange", onRouteChange);
+  onRouteChange();
+}
+document.addEventListener("DOMContentLoaded", init);

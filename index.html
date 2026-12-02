@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>COOKIE SHOP 🍪 쿠키 고르실래요?</title>
+  <meta name="description" content="오늘의 쿠키를 골라보세요.">
+  <meta name="theme-color" content="#FFF7E5">
+
+  <!-- 공유 미리보기 (og:image, og:url만 절대 주소) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="COOKIE SHOP 🍪">
+  <meta property="og:description" content="오늘 갓 구운 쿠키, 골라 담아 보세요!">
+  <meta property="og:image" content="https://easyhyun-busan.github.io/cookieshop/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://easyhyun-busan.github.io/cookieshop/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="./favicon.png">
+  <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+  <link rel="preload" href="./fonts/BMJUA.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/style.css">
+
+  <script src="./js/data.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <!-- 아이콘 모음 (외부 요청 없이 인라인 SVG) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 2.8a9.2 9.2 0 1 0 9.2 9.4 3 3 0 0 1-3.2-3 3 3 0 0 1-3-3.1 3 3 0 0 1-3-3.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="14.5" r="1.2" fill="currentColor"/><circle cx="9" cy="15.5" r="1.1" fill="currentColor"/><circle cx="12.3" cy="11.6" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7H6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20" r="1.5" fill="currentColor"/><circle cx="17" cy="20" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m5.5-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l.9 12.6a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4l.9-12.6M10 10.5v6.5M14 10.5v6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8.5h8M8 12h8M8 15.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.5" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20.5h16M6 20.5V8l6-4 6 4v12.5M10 20.5v-4h4v4M9.5 10.5h1M13.5 10.5h1M9.5 13.5h1M13.5 13.5h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9M12 12c0-4 3-6.5 7.5-6.5 0 4.2-3 6.5-7.5 6.5zM12 14.5c0-3.3-2.4-5.5-6.5-5.5 0 3.5 2.6 5.5 6.5 5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- 상단: 차양(어닝) + 헤더 -->
+    <div class="awning" aria-hidden="true"></div>
+    <header class="site-header">
+      <button type="button" class="icon-btn back-btn" data-action="back" aria-label="뒤로 가기" hidden>
+        <svg class="ic"><use href="#i-back"/></svg>
+      </button>
+      <button type="button" class="logo" data-action="go" data-route="home" aria-label="쿠키샵 홈으로">
+        <img src="./images/logo.png" alt="cookie" width="162" height="39">
+      </button>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <button type="button" class="nav-link" data-action="go" data-route="home">HOME</button>
+        <button type="button" class="nav-link" data-action="go" data-route="menu">MENU</button>
+      </nav>
+      <button type="button" class="icon-btn cart-shortcut" data-action="go" data-route="cart">
+        <svg class="ic"><use href="#i-cookie"/></svg>
+        <span class="cart-shortcut__count" data-bind="cart-count">1</span>
+        <span class="sr-only">장바구니 보기</span>
+      </button>
+    </header>
+
+    <main class="screens">
+      <!-- ========== 홈 ========== -->
+      <section class="screen screen--home" id="screen-home" data-screen="home" hidden>
+      </section>
+
+      <!-- ========== 메뉴판 ========== -->
+      <section class="screen screen--menu" id="screen-menu" data-screen="menu" hidden>
+      </section>
+
+      <!-- ========== 장바구니 ========== -->
+      <section class="screen screen--cart" id="screen-cart" data-screen="cart" hidden>
+      </section>
+
+      <!-- ========== 로딩 ========== -->
+      <section class="screen screen--loading" id="screen-loading" data-screen="loading" hidden>
+      </section>
+
+      <!-- ========== 영수증 ========== -->
+      <section class="screen screen--receipt" id="screen-receipt" data-screen="receipt" hidden>
+      </section>
+    </main>
+
+    <!-- 성분표 모달 -->
+    <div class="modal" id="nutrition-modal" hidden>
+    </div>
+
+    <!-- 토스트 안내 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
