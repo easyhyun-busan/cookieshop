@@ -27,6 +27,7 @@ const REQUIRED_IDS = COOKIE_LIST.filter((c) => c.required).map((c) => c.id);
 const state = {
   cart: new Set(REQUIRED_IDS), // 담긴 쿠키 id. 필수 쿠키는 항상 포함
   ordered: false,              // [주문하기]를 눌렀는지
+  started: false,              // 메뉴판·장바구니에 들어갔는지 (헤더 쿠키 아이콘 숫자 표시 여부)
   order: null,                 // 주문 시점 스냅샷 { orderNo, orderedAt, items, count }
 };
 
@@ -77,6 +78,7 @@ function resetAll() {
   state.cart = new Set(REQUIRED_IDS);
   state.ordered = false;
   state.order = null;
+  state.started = false;
 }
 
 /* ---------- 라우팅 ---------- */
@@ -140,6 +142,7 @@ function onRouteChange() {
 
   const prev = currentRoute;
   currentRoute = route;
+  if (route === "menu" || route === "cart") state.started = true;
 
   if (prev === "loading") stopLoading();
   closeNutrition({ restoreFocus: false });
@@ -179,7 +182,9 @@ function render() {
 
 function renderHeader() {
   $$('[data-bind="cart-count"]').forEach((el) => { el.textContent = state.cart.size; });
-  $(".cart-shortcut .sr-only").textContent = `장바구니 보기, ${state.cart.size}개 담김`;
+  // 헤더 쿠키 아이콘 숫자: 쇼핑을 시작한 뒤에만 보이고, [홈으로 가기]로 초기화하면 사라진다
+  $(".cart-shortcut__count").hidden = !state.started;
+  $(".cart-shortcut .sr-only").textContent = state.started ? `장바구니 보기, ${state.cart.size}개 담김` : "장바구니 보기";
   $$(".nav-link").forEach((el) => {
     if (el.dataset.route === currentRoute) el.setAttribute("aria-current", "page");
     else el.removeAttribute("aria-current");

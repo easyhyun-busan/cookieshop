@@ -225,6 +225,13 @@ ul, ol { padding: 0; list-style: none; }
     #FFF4F2;
 }
 .bottom-bar .btn { flex: 1; max-width: 320px; }
+/* 하단 바가 있는 화면: 내용이 짧아도 바가 화면 맨 아래에 오도록 (메뉴판·장바구니 버튼 위치 통일) */
+.screen--menu, .screen--cart {
+  display: flex; flex-direction: column;
+  min-height: calc(100dvh - var(--header-h) - 18px);
+  padding-bottom: 0;
+}
+.screen--menu .bottom-bar, .screen--cart .bottom-bar { margin-top: auto; }
 
 /* ---------- 토스트 ---------- */
 .toast {
@@ -532,8 +539,6 @@ body.is-modal-open { overflow: hidden; }
  * 장바구니
  * ========================================================= */
 .page-title--cart { width: 70%; margin-top: 10px; }
-.deco--check { right: 2%; top: 2px; width: 20%; }
-.page-head--cart .page-title { padding-right: 6%; }
 
 .cart-list { display: grid; gap: 12px; padding: 4px 14px 14px; }
 .cart-item {
@@ -586,8 +591,10 @@ body.is-modal-open { overflow: hidden; }
 .cart-summary strong { font-family: var(--font-display); font-weight: 400; font-size: 20px; color: var(--red); }
 .cart-summary small { margin-left: 4px; font-size: 13px; color: var(--ink-soft); }
 
-.screen--cart .bottom-bar { margin-top: 18px; }
-.btn--more { flex: 0 0 auto; padding: 0 20px; font-size: 18px; }
+.cart-more { display: flex; justify-content: center; padding: 14px 14px 4px; }
+.btn--more { min-height: 48px; padding: 0 22px; font-size: 17px; box-shadow: var(--shadow-soft); }
+.btn--more .ic { width: 20px; height: 20px; }
+.screen--cart .cart-more { margin-bottom: 18px; }
 
 /* =========================================================
  * 로딩
@@ -667,7 +674,7 @@ body.is-modal-open { overflow: hidden; }
   padding: 10px 14px 0;
   min-height: 120px;
 }
-.deco--thankyou { left: 4%; top: 18px; width: 33%; }
+.deco--thankyou { left: 6%; top: 30px; width: 24%; }
 .page-title--receipt { width: 56%; margin: 6px 0 0; }
 
 .receipt-stage { position: relative; padding: 0 16px 8px; }
@@ -683,10 +690,15 @@ body.is-modal-open { overflow: hidden; }
   box-shadow: var(--shadow-soft);
 }
 .receipt-peek {
-  position: relative; z-index: 2;
-  width: 132px; height: auto;
-  margin: 0 auto -22px;
+  position: relative;            /* z-index를 주지 않아야 몸통이 영수증 뒤로 간다 */
+  width: 150px;
+  margin: 0 auto -11px;          /* 영수증 윗선이 입 바로 아래에 오도록 */
 }
+.receipt-peek img { width: 100%; height: auto; }
+.receipt-peek__body { position: relative; z-index: 0; }
+.receipt-peek__paw { position: absolute; left: 0; top: 0; z-index: 2; }
+.receipt-peek__paw--l { clip-path: inset(77% 70% 0 6% round 12px); }
+.receipt-peek__paw--r { clip-path: inset(75% 0 2% 67% round 12px); }
 .receipt {
   position: relative; z-index: 1;
   margin: 0 6px;

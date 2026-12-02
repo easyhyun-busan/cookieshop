@@ -111,7 +111,6 @@
       <!-- ========== 장바구니 ========== -->
       <section class="screen screen--cart" id="screen-cart" data-screen="cart" hidden>
         <div class="page-head page-head--cart">
-          <img class="deco deco--check" src="./images/deco-check.png" alt="" aria-hidden="true">
           <h1 class="page-title page-title--cart" tabindex="-1" data-focus>
             <img src="./images/title-my-cart.png" alt="MY CART" width="537" height="104">
             <span class="sr-only">나의 장바구니</span>
@@ -124,8 +123,13 @@
           <p>합계 <strong><span data-bind="cart-count">1</span>개</strong>
             <small data-bind="cart-breakdown"></small></p>
         </div>
+        <div class="cart-more">
+          <button type="button" class="btn btn--secondary btn--more" data-action="go" data-route="menu">
+            <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+            <span>더 고르기</span>
+          </button>
+        </div>
         <div class="bottom-bar">
-          <button type="button" class="btn btn--secondary btn--more" data-action="go" data-route="menu">더 고르기</button>
           <button type="button" class="btn btn--primary" data-action="order">
             <svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>
             <span>주문하기</span>
@@ -156,7 +160,12 @@
           </h1>
         </div>
         <div class="receipt-stage">
-          <img class="receipt-peek" src="./images/peek-cookie.png" alt="" aria-hidden="true" width="218" height="171">
+          <!-- 쿠키 몸통은 영수증 뒤, 두 손만 영수증 앞에 겹쳐 '잡고 있는' 모습 -->
+          <div class="receipt-peek" aria-hidden="true">
+            <img class="receipt-peek__body" src="./images/peek-cookie.png" alt="" width="218" height="171">
+            <img class="receipt-peek__paw receipt-peek__paw--l" src="./images/peek-cookie.png" alt="" width="218" height="171">
+            <img class="receipt-peek__paw receipt-peek__paw--r" src="./images/peek-cookie.png" alt="" width="218" height="171">
+          </div>
           <article class="receipt" id="receipt-paper" aria-label="주문 영수증"></article>
           <div class="receipt-actions">
             <button type="button" class="btn btn--primary" data-action="reset">
