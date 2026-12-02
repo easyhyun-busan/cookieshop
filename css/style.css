@@ -1,0 +1,251 @@
+/* =========================================================
+ * Cookie Shop — 스타일
+ * 기준 폭 375px, 최대 480px (데스크톱은 가운데 휴대폰 카드)
+ * ========================================================= */
+
+/* ---------- 폰트 (fonts/ 폴더에 직접 포함, 외부 요청 없음) ---------- */
+@font-face {
+  font-family: "BMJUA";
+  src: url("../fonts/BMJUA.subset.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Regular.subset.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Bold.subset.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- 색상·공통 변수 ---------- */
+:root {
+  --red: #D52122;
+  --red-dark: #B01A1B;
+  --cream: #FFF7E5;
+  --paper: #FFFDF7;
+  --ink: #3B2A22;
+  --ink-soft: #6B5A50;
+  --line: #E9DCC4;
+
+  /* 쿠키별 포인트 색 (흰 글자 대비 4.5:1 이상) */
+  --c-essential: #D52122;
+  --c-functional: #3E7A35;
+  --c-analytics: #6B4C9A;
+  --c-ads: #C2335A;
+  --t-essential: #FDE8E6;
+  --t-functional: #EAF2E2;
+  --t-analytics: #EFE9F6;
+  --t-ads: #FCE8EE;
+
+  --font-display: "BMJUA", "Pretendard", system-ui, sans-serif;
+  --font-body: "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  --radius: 18px;
+  --shadow-soft: 0 4px 14px rgba(120, 70, 40, .10);
+  --header-h: 56px;
+  --bottom-bar-h: 96px;
+}
+
+/* 쿠키별 색을 data-cookie 속성으로 연결 */
+[data-cookie="essential"]  { --accent: var(--c-essential);  --tint: var(--t-essential); }
+[data-cookie="functional"] { --accent: var(--c-functional); --tint: var(--t-functional); }
+[data-cookie="analytics"]  { --accent: var(--c-analytics);  --tint: var(--t-analytics); }
+[data-cookie="ads"]        { --accent: var(--c-ads);        --tint: var(--t-ads); }
+
+/* ---------- 기본 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  line-height: 1.5;
+  word-break: keep-all;
+  /* 데스크톱 바깥 배경 */
+  background:
+    repeating-linear-gradient(0deg, rgba(213, 33, 34, .08) 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(90deg, rgba(213, 33, 34, .08) 0 22px, transparent 22px 44px),
+    #F3E8D2;
+  -webkit-tap-highlight-color: transparent;
+}
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ic { width: 1.25em; height: 1.25em; flex: none; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+:focus-visible { outline: 3px solid #1F6FEB; outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- 앱 레이아웃 (휴대폰 카드) ---------- */
+.app {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--cream);
+  overflow-x: clip;
+}
+@media (min-width: 520px) {
+  .app { box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 18px 50px rgba(90, 40, 20, .18); }
+}
+
+/* 차양(어닝): 빨간 반원 장식 */
+.awning {
+  height: 18px;
+  background:
+    radial-gradient(circle at 50% 0, var(--red) 15px, transparent 15.5px) 0 0 / 34px 18px repeat-x;
+}
+.app[data-route="home"] .awning { display: none; }
+
+/* ---------- 헤더 ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--header-h);
+  padding: 0 10px 0 14px;
+  background: rgba(255, 247, 229, .94);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.app[data-route="home"] .site-header { border-bottom: 1px solid var(--line); }
+.logo {
+  display: flex; align-items: center;
+  min-height: 44px; padding: 0 4px;
+  border: 0; background: none;
+}
+.logo img { height: 24px; width: auto; }
+.site-nav { display: flex; margin-left: auto; }
+.nav-link {
+  position: relative;
+  min-width: 44px; min-height: 44px;
+  padding: 0 10px;
+  border: 0; background: none;
+  font-weight: 700; font-size: 13px; letter-spacing: .06em;
+  color: var(--ink);
+}
+.nav-link[aria-current="page"] { color: var(--red); }
+.nav-link[aria-current="page"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px;
+  height: 2px; border-radius: 2px; background: var(--red);
+}
+.icon-btn {
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; flex: none;
+  border: 0; border-radius: 50%; background: none;
+  color: var(--ink);
+}
+.icon-btn .ic { width: 28px; height: 28px; }
+.back-btn .ic { width: 24px; height: 24px; }
+.back-btn { margin-left: -8px; }
+.cart-shortcut__count {
+  position: absolute; top: 3px; right: 1px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px;
+  background: var(--red); color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* ---------- 화면 공통 ---------- */
+.screen { position: relative; padding-bottom: 32px; }
+.screen.is-entering { animation: screen-in .32s ease both; }
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 0 28px;
+  border: 3px solid #fff; border-radius: 999px;
+  font-family: var(--font-display); font-size: 20px; letter-spacing: .02em;
+  text-decoration: none;
+  transition: transform .12s ease, background-color .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn .ic { width: 24px; height: 24px; }
+.btn--primary {
+  background: var(--red); color: #fff;
+  box-shadow: 0 6px 16px rgba(213, 33, 34, .32);
+}
+.btn--primary:hover { background: var(--red-dark); }
+.btn--secondary {
+  background: #fff; color: var(--red);
+  border-color: var(--red);
+}
+
+/* 작은 알약 버튼 (성분 보기 등) */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-display); font-size: 15px;
+  color: var(--ink);
+}
+.pill__inner {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px 6px 9px;
+  border-radius: 999px;
+  background: var(--tint, #F2E7D5);
+  border: 1.5px solid color-mix(in srgb, var(--accent, #B49A80) 25%, transparent);
+}
+.pill .ic { width: 18px; height: 18px; }
+.pill .ic--chev { width: 14px; height: 14px; }
+
+/* 하단 고정 바 (체크무늬 식탁보 위 버튼) */
+.bottom-bar {
+  position: sticky; bottom: 0; z-index: 15;
+  display: flex; justify-content: center; gap: 10px;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(var(--cream), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(213, 33, 34, .30) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(90deg, rgba(213, 33, 34, .30) 0 14px, transparent 14px 28px),
+    #FFF4F2;
+}
+.bottom-bar .btn { flex: 1; max-width: 320px; }
+
+/* ---------- 토스트 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 60;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(59, 42, 34, .94); color: #fff;
+  font-size: 14px; text-align: center;
+  transform: translate(-50%, 20px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 움직임 줄이기 설정 존중 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
