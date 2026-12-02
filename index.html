@@ -110,6 +110,28 @@
 
       <!-- ========== 장바구니 ========== -->
       <section class="screen screen--cart" id="screen-cart" data-screen="cart" hidden>
+        <div class="page-head page-head--cart">
+          <img class="deco deco--check" src="./images/deco-check.png" alt="" aria-hidden="true">
+          <h1 class="page-title page-title--cart" tabindex="-1" data-focus>
+            <img src="./images/title-my-cart.png" alt="MY CART" width="537" height="104">
+            <span class="sr-only">나의 장바구니</span>
+          </h1>
+          <p class="page-sub">나의 장바구니를 확인해 주세요!</p>
+        </div>
+        <ul class="cart-list" id="cart-list"></ul>
+        <div class="cart-summary">
+          <svg class="ic" aria-hidden="true"><use href="#i-cookie"/></svg>
+          <p>합계 <strong><span data-bind="cart-count">1</span>개</strong>
+            <small data-bind="cart-breakdown"></small></p>
+        </div>
+        <div class="bottom-bar">
+          <button type="button" class="btn btn--secondary btn--more" data-action="go" data-route="menu">더 고르기</button>
+          <button type="button" class="btn btn--primary" data-action="order">
+            <svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>
+            <span>주문하기</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+        </div>
       </section>
 
       <!-- ========== 로딩 ========== -->

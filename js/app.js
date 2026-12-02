@@ -406,6 +406,39 @@ renderers.modal = () => {
   toggle.classList.toggle("btn--primary", !(inCart && !c.required));
 };
 
+/* ---------- 장바구니 ---------- */
+renderers.cart = () => {
+  const items = getCartItems();
+  $("#cart-list").innerHTML = items.map((c) => `
+    <li class="cart-item" data-cookie="${c.id}">
+      <img class="cart-item__img" src="${esc(c.image)}" alt="${esc(c.flavor)} 쿠키" width="320" height="320">
+      <div class="cart-item__body">
+        <span class="tag">${esc(c.en)}</span>
+        <h2 class="cart-item__name">${esc(c.flavor)}</h2>
+        <p class="cart-item__tagline">${esc(c.tagline)}</p>
+        <button type="button" class="pill" data-action="nutrition" data-id="${c.id}" aria-label="${esc(c.flavor)} 성분 보기">
+          <span class="pill__inner">${icon("cookie")}성분 보기${icon("chevron", "ic--chev")}</span>
+        </button>
+      </div>
+      <div class="cart-item__side">
+        <span class="qty" aria-label="수량 1개"><span aria-hidden="true">수량</span> <b aria-hidden="true">1</b></span>
+        ${c.required
+          ? `<span class="chip-required">필수</span>`
+          : `<button type="button" class="icon-btn trash-btn" data-action="remove" data-id="${c.id}" aria-label="${esc(c.flavor)} 빼기">${icon("trash")}</button>`}
+      </div>
+    </li>`).join("");
+
+  const required = items.filter((c) => c.required).length;
+  $('[data-bind="cart-breakdown"]').textContent = `(기본 ${required}개 + 추가 ${items.length - required}개)`;
+};
+
+/* 장바구니에서 뺀 줄이 사라지면 포커스를 제목으로 옮긴다 */
+ACTIONS.remove = (el) => {
+  const wasInCartList = !!el.closest("#cart-list");
+  removeFromCart(el.dataset.id);
+  if (wasInCartList) $("#screen-cart [data-focus]").focus({ preventScroll: true });
+};
+
 /* ---------- 시작 ---------- */
 function init() {
   setupFns.forEach((fn) => fn());
