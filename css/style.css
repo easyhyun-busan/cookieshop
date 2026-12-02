@@ -240,6 +240,47 @@ ul, ol { padding: 0; list-style: none; }
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
+/* =========================================================
+ * 홈
+ * ========================================================= */
+.screen--home {
+  display: flex; flex-direction: column;
+  min-height: calc(100dvh - var(--header-h));
+  padding-bottom: 0;
+}
+.home-hero {
+  position: relative;
+  flex: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 18px 0 6px;
+  background: var(--cream);
+  text-align: center;
+}
+.home-title { width: 64%; margin: 0 auto; outline: none; }
+.home-title img { width: 100%; height: auto; }
+.home-welcome {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+.deco { position: absolute; height: auto; pointer-events: none; }
+.deco--small-cookie { left: 2%; top: 46px; width: 22%; }
+.deco--which-cookie { right: 1%; top: 14px; width: 19%; }
+.home-stage { position: relative; }
+.home-stage__img { width: 100%; height: auto; }
+/* 시안 속 버튼 자리에 실제 버튼을 겹쳐 놓는다 */
+.home-start {
+  position: absolute; left: 50%; top: 69.5%;
+  width: 54%; height: 14%; min-height: 50px;
+  padding: 0 10px;
+  transform: translateX(-50%);
+  font-size: clamp(17px, 4.9vw, 22px);
+  white-space: nowrap;
+  border-width: 4px;
+}
+.home-start:active { transform: translateX(-50%) scale(.97); }
+
 /* ---------- 움직임 줄이기 설정 존중 ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
