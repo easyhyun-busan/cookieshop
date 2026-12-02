@@ -154,6 +154,7 @@ const state = {
   cart: new Set(["essential"]), // 담긴 쿠키 id. 필수 쿠키는 항상 포함
   ordered: false,               // [주문하기]를 눌렀는지 (loading/receipt 접근 허용 여부)
   order: null,                  // 주문 시점의 스냅샷 (아래 참고)
+  started: false,               // 메뉴판·장바구니에 들어갔는지 (헤더 쿠키 아이콘 숫자 표시). resetAll()에서 false
 };
 
 /**
