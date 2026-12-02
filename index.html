@@ -90,6 +90,22 @@
 
       <!-- ========== 메뉴판 ========== -->
       <section class="screen screen--menu" id="screen-menu" data-screen="menu" hidden>
+        <div class="page-head page-head--menu">
+          <img class="deco deco--freshly" src="./images/deco-freshly.png" alt="" aria-hidden="true">
+          <img class="deco deco--pick" src="./images/deco-pick.png" alt="" aria-hidden="true">
+          <h1 class="page-title page-title--menu" tabindex="-1" data-focus>
+            <img src="./images/title-menu.png" alt="COOKIE MENU" width="451" height="331">
+          </h1>
+          <p class="page-sub">원하는 쿠키를 골라 담아 주세요</p>
+        </div>
+        <ul class="menu-grid" id="menu-grid"></ul>
+        <div class="bottom-bar">
+          <button type="button" class="btn btn--primary" data-action="go" data-route="cart">
+            <svg class="ic" aria-hidden="true"><use href="#i-cart"/></svg>
+            <span>장바구니 보기 (<span data-bind="cart-count">1</span>)</span>
+            <svg class="ic ic--sm" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
       </section>
 
       <!-- ========== 장바구니 ========== -->
@@ -107,6 +123,14 @@
 
     <!-- 성분표 모달 -->
     <div class="modal" id="nutrition-modal" hidden>
+      <div class="modal__dim" data-action="close-modal"></div>
+      <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="nut-title" tabindex="-1">
+        <span class="modal__tape" aria-hidden="true"></span>
+        <button type="button" class="modal__close" data-action="close-modal" aria-label="성분표 닫기">
+          <svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <div class="modal__body" id="nut-body"></div>
+      </div>
     </div>
 
     <!-- 토스트 안내 -->
